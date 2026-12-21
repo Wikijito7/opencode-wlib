@@ -36,12 +36,8 @@
  * Those are covered by the later real OpenCode PTY test. No packages are
  * installed here and no source-text assertions are made.
  *
- * WHY THE MOCK EXPORTS MORE THAN IT USES: `bun test` links each mocked module
- * once per process, keyed by the export names requested across every test
- * file. `export-controller.test.ts` also mocks `solid-js`; if this file's mock
- * omits a name that file imports, the other file fails to link. The inert
- * placeholders below exist only to keep the mocked surface a superset — they
- * are never used by the code under test here.
+ * Run in its own Bun process so the virtual Solid module cannot leak into
+ * another suite (including consumers that run wlib tests as a submodule).
  */
 
 import { describe, expect, it, mock } from "bun:test"
@@ -165,20 +161,9 @@ function runInProvider<T>(key: symbol, value: unknown, fn: () => T): T {
   }
 }
 
-// ─── Inert placeholders + mock registration (before importing the subject) ───
-
-function inertSignal<T>(initial: T): [() => T, (next: T) => void] {
-  return [() => initial, () => {}]
-}
-
 mock.module("solid-js", () => ({
   createRoot,
   onCleanup,
-  // Surface-compatibility placeholders (see the header note). Never used here.
-  createSignal: inertSignal,
-  createEffect: () => {},
-  onMount: () => {},
-  Show: () => null,
 }))
 
 const { createOwnedInstance } = await import("../src/ui/owned-instance")

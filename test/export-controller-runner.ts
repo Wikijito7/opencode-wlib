@@ -7,7 +7,8 @@
  *
  * Why the mocks exist:
  *  - wlib has no `package.json`/`node_modules`, and `bun test` cannot resolve
- *    `solid-js`, `@opentui/solid`, or `@opentui/core`, so those are virtualized.
+ *    `solid-js`, `@opentui/solid`, or `@opentui/core`, so those are virtualized
+ *    in an isolated Bun process.
  *  - The presentational overlays are replaced with inert stubs so loading the
  *    controller never pulls in `@opentui/core` (their real import). The
  *    controller's render decisions are read off the elements it builds.
